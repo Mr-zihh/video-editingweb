@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameForge Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111112;--p:#1a1a1b;--r:#242426;--l:#ffffff14;--t:#ececed;--t2:#b4b4b7;--m:#85858a;--a:#e9a23b}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--t);height:100vh;display:grid;grid-template-rows:48px 1fr 240px;overflow:hidden}
+header,.bar{display:flex;gap:8px;align-items:center;padding:0 12px;background:var(--p);border-bottom:1px solid var(--l);white-space:nowrap;overflow-x:auto}
+button,select,input[type=text]{height:32px;background:var(--r);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:0 10px;font:inherit}
+button{display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color .12s}
+button:hover{background:#2e2e31}:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.q{background:none;border-color:transparent;color:var(--t2)}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#name{background:none;border-color:transparent;width:180px;font-weight:500}
+header strong{font-weight:600;margin-right:8px}
+#exp{background:var(--a);color:#1a1204;font-weight:600;border:0}
+kbd{font:11px inherit;color:var(--m);border:1px solid var(--l);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+main{display:grid;grid-template-columns:248px 1fr 264px;min-height:0}
+aside{background:var(--p);padding:16px;overflow:auto;border-right:1px solid var(--l);color:var(--m)}
+main>aside:last-child{border:0;border-left:1px solid var(--l)}
+#imp{width:100%;color:var(--t)}#drop p{margin:12px 0}
+.m{display:flex;gap:10px;align-items:center;padding:6px;border-radius:8px;cursor:grab;color:var(--t)}.m:hover{background:var(--r)}
+.m img{width:64px;height:36px;object-fit:cover;border-radius:4px;background:#000}
+.m span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.m b{font-weight:500}.m small{display:block;color:var(--m)}
+#mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+#view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px}
+canvas{max-width:100%;max-height:100%;background:#000}
+#mid .bar{height:48px;border-top:1px solid var(--l);justify-content:center}
+#tc{font-size:18px;font-weight:500;margin-right:16px}
+#play{width:40px}#play .b,#play.on .a{display:none}#play.on .b{display:block}
+h3{font-size:13px;font-weight:600;color:var(--t);margin:20px 0 4px}h3:first-child{margin-top:0}
+label{display:grid;grid-template-columns:1fr auto;gap:2px;padding:6px 0;color:var(--t2)}
+label input{grid-column:1/3;width:100%;accent-color:#b4b4b7}
+footer{display:flex;flex-direction:column;border-top:1px solid var(--l);min-height:0}
+footer .bar{height:44px;flex:none}#zoom{margin-left:auto;accent-color:#b4b4b7}
+#tl{flex:1;overflow:auto}#in{position:relative;min-width:100%;height:100%}
+#ruler{height:28px;position:relative;cursor:pointer;border-bottom:1px solid var(--l);background:repeating-linear-gradient(90deg,#ffffff24 0 1px,transparent 1px var(--s,40px)) bottom/100% 6px no-repeat}
+#ruler span{position:absolute;top:4px;padding-left:4px;font-size:11px;color:var(--m)}
+.tr{height:52px;border-bottom:1px solid var(--l);position:relative}
+.tr>i{position:sticky;left:8px;font-style:normal;font-size:11px;line-height:52px;color:var(--m)}
+.c{position:absolute;top:4px;height:44px;background:#3a3a3e;border:1px solid #ffffff2e;border-radius:6px;overflow:hidden;white-space:nowrap;padding:12px;cursor:move;user-select:none;touch-action:none;background-size:auto 100%;text-shadow:0 1px 2px #000}
+.c.a{background:#2b3936}.c.s{border:2px solid var(--a)}
+.c b{position:absolute;top:0;bottom:0;width:8px;background:#fff3;cursor:ew-resize}.c b:first-child{left:0}.c b:last-of-type{right:0}
+#head{position:absolute;top:0;bottom:0;width:1px;background:var(--a);pointer-events:none;z-index:2}
+#head:before{content:"";position:absolute;left:-5px;border:5.5px solid transparent;border-top-color:var(--a)}
+#msg{margin-left:auto;color:var(--m)}
+@media(max-width:900px){main{grid-template-columns:160px 1fr 180px}#view{padding:8px}}
+body>svg{position:absolute;width:0;height:0}
+body{grid-template-rows:52px minmax(0,1fr) 272px;grid-template-columns:minmax(0,1fr)}
+canvas{width:100%;height:100%;object-fit:contain;background:none}
+h2{font-size:13px;font-weight:600;color:var(--t);margin:-16px -16px 16px;padding:12px 16px;border-bottom:1px solid var(--l)}
+.tr{background:#ffffff05}
+#zoom{width:160px}
+</style></head><body>
+<svg hidden><symbol id="undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-4"/></symbol><symbol id="redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h4"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="prev" viewBox="0 0 24 24"><path d="M18 5 8 12l10 7zM5 5v14"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7zM19 5v14"/></symbol><symbol id="full" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol><symbol id="cut" viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol><symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol></svg>
+<header><strong>FrameForge Studio</strong><input type="text" id="name" value="Untitled">
+<button id="undo" class="q" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)"><svg class=""><use href="#undo"/></svg></button><button id="redo" class="q" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)"><svg class=""><use href="#redo"/></svg></button><button id="new">New project</button>
+<span id="msg"></span>
+<select id="res"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select>
+<select id="fps"><option>24</option><option>25</option><option selected>30</option><option>60</option></select>
+<button id="exp">Export video</button></header>
+<main>
+<aside id="drop"><h2>Media</h2><button id="imp" class="" title="Import media" aria-label="Import media"><svg class=""><use href="#up"/></svg>Import media</button><input type="file" id="file" multiple hidden accept="video/*,audio/*,image/*,.mkv"><p>Drop video, audio or images here, then drag them onto a track</p><div id="bin"></div></aside>
+<section id="mid"><div id="view"><canvas id="cv"></canvas></div>
+<div class="bar"><span id="tc"></span><button id="prev" class="q" title="Previous frame" aria-label="Previous frame"><svg class=""><use href="#prev"/></svg></button><button id="play" class="" title="Play or pause (Space)" aria-label="Play or pause (Space)"><svg class="a"><use href="#play"/></svg><svg class="b"><use href="#pause"/></svg></button><button id="next" class="q" title="Next frame" aria-label="Next frame"><svg class=""><use href="#next"/></svg></button>
+<select id="asp"><option value="1.7778">16:9</option><option value="0.5625">9:16</option><option value="1">1:1</option></select><button id="full" class="q" title="Fullscreen" aria-label="Fullscreen"><svg class=""><use href="#full"/></svg></button></div></section>
+<aside><h2>Inspector</h2><div id="ins"></div></aside>
+</main>
+<footer><div class="bar"><button id="split" class="q" title="Split at playhead" aria-label="Split at playhead"><svg class=""><use href="#cut"/></svg>Split <kbd>S</kbd></button><button id="dup" class="q" title="Duplicate clip" aria-label="Duplicate clip"><svg class=""><use href="#copy"/></svg>Duplicate</button><button id="del" class="q" title="Delete clip" aria-label="Delete clip"><svg class=""><use href="#trash"/></svg>Delete <kbd>Del</kbd></button><input type="range" id="zoom" aria-label="Timeline zoom" min="5" max="200" value="40"></div>
+<div id="tl"><div id="in"><div id="ruler"></div><div class="tr"><i>V2</i></div><div class="tr"><i>V1</i></div><div class="tr"><i>A1</i></div><div id="head"></div></div></div></footer>
+<script>
+const $=q=>document.querySelector('#'+q),cv=$('cv'),g=cv.getContext('2d'),tracks=[...document.querySelectorAll('.tr')];
+let media=[],clips=[],sel=null,t=0,playing=false,pps=40,last=0,hist=['[]'],hi=0,rec=null,ac,out,timer;
+const els={},uid=()=>Math.random().toString(36).slice(2,9),M=c=>media.find(m=>m.id==c.m),end=()=>Math.max(0,...clips.map(c=>c.start+c.len));
+const say=s=>$('msg').textContent=s;
+
+function db(mode,val){return new Promise((ok,no)=>{const o=indexedDB.open('frameforge',1);o.onupgradeneeded=()=>o.result.createObjectStore('p');o.onerror=()=>no(o.error);o.onsuccess=()=>{const tx=o.result.transaction('p',mode),s=tx.objectStore('p'),r=val?s.put(val,1):s.get(1);tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)}})}
+function save(){clearTimeout(timer);timer=setTimeout(()=>db('readwrite',{name:$('name').value,asp:$('asp').value,clips,media:media.map(({url,...m})=>m)}).then(()=>say('Saved'),()=>say('Save failed: browser storage is full or blocked')),500)}
+function commit(){const s=JSON.stringify(clips);if(s!=hist[hi]){hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>100)hist.shift();hi=hist.length-1}save();draw()}
+function go(d){if(!hist[hi+d])return;hi+=d;clips=JSON.parse(hist[hi]);sel=null;save();draw()}
+
+async function add(files){for(const f of files){say('Importing '+f.name);const type=f.type.split('/')[0]||(/\.mkv$/i.test(f.name)?'video':'');const m={id:uid(),name:f.name,type,blob:f,url:URL.createObjectURL(f),dur:5};
+try{await probe(m);media.push(m);say('Imported '+f.name)}catch{alert(f.name+': this browser cannot decode this format. Try MP4 (H.264), WebM, MP3, WAV, PNG or JPG.')}}bin();save()}
+function probe(m){return new Promise((ok,no)=>{if(!['video','audio','image'].includes(m.type))return no();const e=m.type=='image'?new Image:document.createElement(m.type);e.onerror=no;
+if(m.type=='image'){e.onload=()=>{m.info=e.width+'×'+e.height;m.thumb=m.url;ok()}}else{e.preload='auto';e.muted=true;e.onloadedmetadata=()=>{m.dur=isFinite(e.duration)?e.duration:5;m.info=m.type=='video'?e.videoWidth+'×'+e.videoHeight:'audio';if(m.type=='audio')ok();else e.currentTime=Math.min(.5,m.dur/2)};e.onseeked=()=>{const c=document.createElement('canvas');c.width=96;c.height=54;c.getContext('2d').drawImage(e,0,0,96,54);m.thumb=c.toDataURL('image/jpeg',.6);ok()}}e.src=m.url})}
+function bin(){$('bin').innerHTML='';for(const m of media){const d=document.createElement('div');d.className='m';d.draggable=true;d.innerHTML=`<img alt=""><span><b></b><small>${m.type}, ${m.info}${m.type=='image'?'':', '+m.dur.toFixed(1)+'s'}</small></span>`;if(m.type=='video'||m.type=='image')d.querySelector('img').src=m.type=='image'?m.url:m.thumb;else d.querySelector('img').remove();d.querySelector('b').textContent=m.name;d.ondragstart=e=>e.dataTransfer.setData('mid',m.id);d.ondblclick=()=>place(m,m.type=='audio'?2:1,end());$('bin').append(d)}}
+function place(m,tr,start){tr=m.type=='audio'?2:Math.min(tr,1);const c={id:uid(),m:m.id,tr,start,in:0,len:m.dur,x:0,y:0,s:100,r:0,o:100,ex:100,co:100,sa:100,vol:100};clips.push(c);sel=c.id;commit()}
+
+function el(c){const m=M(c);let e=els[c.id];if(e)return e;e=els[c.id]=m.type=='image'?new Image:document.createElement(m.type);e.src=m.url;if(m.type!='image'){e.preload='auto';e.playsInline=true;if(ac)wire(e)}return e}
+function wire(e){if(e.gn||!e.play)return;e.gn=ac.createGain();ac.createMediaElementSource(e).connect(e.gn);e.gn.connect(ac.destination);e.gn.connect(out)}
+function audio(){if(!ac){ac=new AudioContext;out=ac.createMediaStreamDestination();Object.values(els).forEach(wire)}ac.resume()}
+
+function frame(now){if(playing){t+=Math.min((now-last)/1000,.1);if(t>=end()){t=end();stop()}}last=now;
+const h=rec?+$('res').value:540,a=+$('asp').value,W=Math.round((a<1?h:h*a)/2)*2,H=Math.round((a<1?h/a:h)/2)*2;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+g.filter='none';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+for(const id in els)if(!clips.some(c=>c.id==id)){els[id].pause?.();delete els[id]}
+for(const c of [...clips].sort((p,q)=>q.tr-p.tr)){const e=el(c),on=t>=c.start&&t<c.start+c.len,m=M(c);
+if(m.type!='image'){const want=c.in+Math.max(0,t-c.start);if(e.gn)e.gn.gain.value=on?c.vol/100:0;
+if(on&&playing){if(Math.abs(e.currentTime-want)>.25)e.currentTime=want;if(e.paused)e.play().catch(()=>{})}else{e.pause();if(on&&!e.seeking&&Math.abs(e.currentTime-want)>.02)e.currentTime=want}}
+const w=e.videoWidth||e.naturalWidth,ht=e.videoHeight||e.naturalHeight;if(!on||!w)continue;
+const k=Math.min(W/w,H/ht)*c.s/100;g.save();g.globalAlpha=c.o/100;g.filter=`brightness(${c.ex}%) contrast(${c.co}%) saturate(${c.sa}%)`;g.translate(W/2+c.x*W/100,H/2+c.y*H/100);g.rotate(c.r*Math.PI/180);g.drawImage(e,-w*k/2,-ht*k/2,w*k,ht*k);g.restore()}
+$('head').style.left=t*pps+'px';const f=+$('fps').value,n=Math.round(t*f),p=v=>String(v).padStart(2,'0');$('tc').textContent=`${p(n/f/60|0)}:${p((n/f|0)%60)}:${p(n%f)}`;
+if(rec)say('Exporting '+Math.round(t/end()*100)+'%, keep this tab visible');requestAnimationFrame(frame)}
+
+function draw(){tracks.forEach(r=>r.querySelectorAll('.c').forEach(e=>e.remove()));for(const c of clips){const m=M(c),d=document.createElement('div');d.className='c'+(c.tr==2?' a':'')+(c.id==sel?' s':'');d.style.cssText=`left:${c.start*pps}px;width:${c.len*pps}px`;if(m.thumb&&m.type=='video')d.style.backgroundImage=`url(${m.thumb})`;d.innerHTML='<b></b><span></span><b></b>';d.children[1].textContent=m.name;d.onpointerdown=e=>drag(e,c,d);tracks[c.tr].append(d)}$('in').style.width=(end()+20)*pps+'px';const st=[1,2,5,10,30,60,120].find(v=>v*pps>=64)||300;$('ruler').style.setProperty('--s',st*pps/5+'px');$('ruler').innerHTML=Array.from({length:Math.ceil(Math.max(end()+20,innerWidth/pps)/st)},(_,i)=>`<span style="left:${i*st*pps}px">${i*st/60|0}:${String(i*st%60).padStart(2,'0')}</span>`).join('');ins()}
+function snap(v,c){for(const p of [0,t,...clips.filter(x=>x!=c).flatMap(x=>[x.start,x.start+x.len])])if(Math.abs(p-v)*pps<8)return p;return v}
+function drag(e,c,d){if(rec)return;e.preventDefault();stop();sel=c.id;const o={...c},x=e.clientX,side=e.target.tagName=='B'?(e.target===d.firstChild?1:2):0,free=M(c).type=='image',max=free?1e5:M(c).dur;
+const mv=ev=>{const dx=(ev.clientX-x)/pps;if(side==1){let n=snap(o.start+dx,c)-o.start;n=Math.max(-o.start,free?-1e5:-o.in,Math.min(n,o.len-.1));c.start=o.start+n;c.in=free?0:o.in+n;c.len=o.len-n}else if(side==2)c.len=Math.max(.1,Math.min(snap(o.start+o.len+dx,c)-o.start,max-o.in));
+else{let s=o.start+dx,a=snap(s,c),b=snap(s+o.len,c)-o.len;c.start=Math.max(0,a!=s?a:b);const i=tracks.findIndex(r=>{const q=r.getBoundingClientRect();return ev.clientY>=q.top&&ev.clientY<q.bottom});if(i>=0&&(i==2)==(o.tr==2))c.tr=i}draw()};
+const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);commit()};addEventListener('pointermove',mv);addEventListener('pointerup',up);draw()}
+function ins(){const c=clips.find(c=>c.id==sel),box=$('ins');if(!c){box.textContent='Select a clip on the timeline to edit it';return}box.innerHTML='';const type=M(c).type;
+const list=type=='audio'?[]:[['x','Position X',-100,100],['y','Position Y',-100,100],['s','Scale',10,300],['r','Rotation',-180,180],['o','Opacity',0,100],['ex','Exposure',0,200],['co','Contrast',0,200],['sa','Saturation',0,200]];if(type!='image')list.push(['vol','Volume',0,200]);
+for(const [k,n,a,b] of list){const head={x:'Transform',ex:'Color',vol:'Audio'}[k];if(head)box.insertAdjacentHTML('beforeend',`<h3>${head}</h3>`);const l=document.createElement('label');l.innerHTML=`${n} <output>${c[k]}</output><input type="range" min="${a}" max="${b}" value="${c[k]}">`;const i=l.querySelector('input');i.oninput=()=>{c[k]=+i.value;l.querySelector('output').value=i.value};i.onchange=commit;box.append(l)}}
+
+function stop(){playing=false;$('play').classList.remove('on');if(rec&&rec.state!='inactive')rec.stop()}
+function toggle(){if(rec)return stop();if(playing)return stop();if(!end())return;audio();if(t>=end())t=0;playing=true;$('play').classList.add('on')}
+function seek(v){if(rec)return;stop();t=Math.max(0,Math.min(v,end()))}
+function split(){const c=clips.find(c=>c.id==sel);if(!c||t<=c.start+.05||t>=c.start+c.len-.05)return say('Select a clip and put the playhead inside it');const a=t-c.start,n={...c,id:uid(),start:t,in:M(c).type=='image'?0:c.in+a,len:c.len-a};c.len=a;clips.push(n);sel=n.id;commit()}
+function del(){clips=clips.filter(c=>c.id!=sel);sel=null;commit()}
+async function exportVideo(){if(rec)return;if(!end())return alert('Add a clip to the timeline first.');stop();audio();
+const type=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x));if(!type)return alert('This browser cannot record video. Use Chrome or Edge.');
+t=0;rec={state:'inactive'};say('Preparing');await new Promise(r=>setTimeout(r,1000));
+const h=+$('res').value,parts=[],stream=new MediaStream([...cv.captureStream(+$('fps').value).getVideoTracks(),...out.stream.getAudioTracks()]);
+try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:h>1440?45e6:h>1080?20e6:h>720?12e6:6e6})}catch(e){rec=null;return alert('Export could not start: '+e.message)}
+rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{const done=t>=end()-.05;rec=null;$('exp').textContent='Export video';if(!done)return say('Export cancelled');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download=$('name').value+(type.includes('mp4')?'.mp4':'.webm');a.click();say('Export complete: check Downloads')};
+rec.start(1000);playing=true;$('exp').textContent='Cancel export'}
+
+$('imp').onclick=()=>$('file').click();$('file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();if(rec)return;const r=tracks.findIndex(x=>x.contains(e.target)),at=Math.max(0,(e.clientX-$('in').getBoundingClientRect().left)/pps),m=media.find(m=>m.id==e.dataTransfer.getData('mid'));
+if(m){if(r>=0)place(m,r,at)}else{const n=media.length;await add([...e.dataTransfer.files]);if(r>=0){let p=at;for(const f of media.slice(n)){place(f,r,p);p+=f.dur}}}});
+$('play').onclick=toggle;$('prev').onclick=()=>seek(t-1/$('fps').value);$('next').onclick=()=>seek(t+1/$('fps').value);
+$('split').onclick=split;$('del').onclick=del;$('dup').onclick=()=>{const c=clips.find(c=>c.id==sel);if(c){const n={...c,id:uid(),start:c.start+c.len};clips.push(n);sel=n.id;commit()}};
+$('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);$('exp').onclick=()=>rec?stop():exportVideo();
+$('new').onclick=()=>{if(confirm('Delete this project and start a new one?')){stop();media=[];clips=[];t=0;sel=null;hist=['[]'];hi=0;bin();commit()}};
+$('full').onclick=()=>cv.requestFullscreen();$('name').onchange=$('asp').onchange=save;
+$('zoom').oninput=e=>{pps=+e.target.value;draw()};$('ruler').onclick=e=>seek((e.clientX-$('in').getBoundingClientRect().left)/pps);
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],select,button')||rec)return;const k=e.key.toLowerCase();if(k==' '){e.preventDefault();toggle()}else if(k=='s')split();else if(k=='delete')del();else if(e.ctrlKey&&k=='z')go(-1);else if(e.ctrlKey&&k=='y')go(1)});
+db('readonly').then(p=>{if(p){$('name').value=p.name;$('asp').value=p.asp;media=p.media.map(m=>({...m,url:URL.createObjectURL(m.blob)}));clips=p.clips;hist=[JSON.stringify(clips)];bin()}draw()},()=>{say('Saving is unavailable in this browser');draw()});
+requestAnimationFrame(frame);
+</script></body></html>
